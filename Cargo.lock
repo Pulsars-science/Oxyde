@@ -177,6 +177,7 @@ name = "oxyde-judge"
 version = "0.1.0"
 dependencies = [
  "oxyde-core",
+ "oxyde-firecracker",
  "serde",
  "serde_json",
 ]
