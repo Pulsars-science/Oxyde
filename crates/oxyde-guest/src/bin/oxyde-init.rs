@@ -114,6 +114,9 @@ fn prepare(job: &Job) -> io::Result<()> {
         "+cpu +memory +pids",
     )?;
     fs::create_dir(CGROUP)?;
+    // Sans cela, une allocation démesurée échoue d'emblée et passe pour une
+    // erreur du programme au lieu d'un dépassement de mémoire.
+    fs::write("/proc/sys/vm/overcommit_memory", "1")?;
     let memory = job.limits.memory_mb.saturating_mul(1_024 * 1_024);
     cgroup_write("memory.max", &memory.to_string())?;
     // Tuer tout le groupe évite de juger un programme à moitié mort.
