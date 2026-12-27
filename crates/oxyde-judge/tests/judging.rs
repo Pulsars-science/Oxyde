@@ -88,3 +88,37 @@ fn a_correct_program_is_accepted() {
         })
     );
 }
+
+#[test]
+fn private_outputs_are_never_reported() {
+    let sandbox = FakeSandbox::running(|stdin| {
+        Ok(Execution {
+            termination: Termination::Exited(1),
+            stderr: stdin.into(),
+            ..exited(stdin)
+        })
+    });
+
+    let report = judge(&sandbox);
+
+    assert_eq!(report["verdict"], "runtime_error");
+    assert_eq!(report["tests"][0]["stderr"], "2 3");
+    assert!(!report.to_string().contains("-4 1"), "{report}");
+}
+
+#[test]
+fn the_expected_answer_never_reaches_the_sandbox() {
+    let sandbox = FakeSandbox::running(|_| Ok(exited("")));
+    let mut request = request();
+    for test in &mut request.tests {
+        test.expected = "REPONSE".into();
+    }
+
+    Judge::new(&sandbox, Policy::default())
+        .judge(&request)
+        .unwrap();
+
+    let seen = sandbox.seen.borrow();
+    assert_eq!(seen.len(), 3, "une préparation et deux exécutions");
+    assert!(seen.iter().all(|call| !call.contains("REPONSE")));
+}
