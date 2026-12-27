@@ -34,6 +34,19 @@ impl Default for Limits {
 }
 
 impl Limits {
+    /// Indique si une limite vaut zéro.
+    ///
+    /// Beaucoup d'outils système lisent zéro comme « illimité » : une telle
+    /// valeur ne doit jamais atteindre une sandbox.
+    #[must_use]
+    pub fn has_zero(&self) -> bool {
+        self.cpu_ms == 0
+            || self.wall_ms == 0
+            || self.memory_mb == 0
+            || self.processes == 0
+            || self.output_kb == 0
+    }
+
     /// Ramène chaque limite sous le plafond correspondant.
     #[must_use]
     pub fn clamped_to(self, ceiling: Self) -> Self {
@@ -71,5 +84,30 @@ mod tests {
                 ..Limits::default()
             }
         );
+    }
+
+    #[test]
+    fn a_single_zero_is_detected() {
+        let base = Limits::default();
+        assert!(!base.has_zero());
+
+        for limits in [
+            Limits { cpu_ms: 0, ..base },
+            Limits { wall_ms: 0, ..base },
+            Limits {
+                memory_mb: 0,
+                ..base
+            },
+            Limits {
+                processes: 0,
+                ..base
+            },
+            Limits {
+                output_kb: 0,
+                ..base
+            },
+        ] {
+            assert!(limits.has_zero(), "{limits:?}");
+        }
     }
 }
