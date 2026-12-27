@@ -135,11 +135,11 @@ Réponse :
 | gVisor | Noyau applicatif intermédiaire | Surcoût sur les appels système |
 | **Firecracker** | MicroVM avec son propre noyau | Exige `/dev/kvm` ; images et noyau à maintenir |
 
-**Recommandation : commencer avec nsjail, viser Firecracker.** nsjail permet
-d'obtenir vite un service complet et testable. Firecracker offre une barrière
-nettement plus forte et devient préférable pour un site ouvert au public, si le
-serveur donne accès à KVM (ce n'est pas le cas de tous les VPS). Un trait Rust
-`Sandbox` sépare les deux du reste du code, pour changer sans tout réécrire.
+**Recommandation : Firecracker si le serveur donne accès à KVM, sinon nsjail.**
+Firecracker offre une barrière nettement plus forte et servira aussi au lab, ce
+qui laisse un seul moteur à maintenir. nsjail reste la solution de repli pour la
+correction d'algorithmes, mais ne convient pas au lab. Un trait Rust `Sandbox`
+sépare l'isolation du reste du code, pour changer sans tout réécrire.
 
 ## Étapes
 
@@ -149,7 +149,7 @@ Chaque étape se termine par un critère vérifiable.
    l'isolation sont validés.
 2. **Cœur sans isolation.** Types, comparaison, verdicts, avec une fausse
    sandbox qui n'exécute rien. Fini quand chaque verdict est testé.
-3. **Sandbox nsjail, un seul langage.** Outil en ligne de commande qui lit le
+3. **Première vraie sandbox, un seul langage.** Firecracker, ou nsjail sans KVM. Outil en ligne de commande qui lit le
    JSON et rend le verdict. Fini quand l'exemple ci-dessus fonctionne.
 4. **Tests d'attaque.** Un programme hostile par ligne du tableau des menaces,
    lancé en CI. Fini quand tous sont bloqués et que l'hôte reste sain.
@@ -157,7 +157,7 @@ Chaque étape se termine par un critère vérifiable.
    rafale de requêtes est absorbée ou refusée proprement.
 6. **Branchement au site.** Déploiement systemd, appel depuis le backend,
    affichage du résultat. **Pas d'ouverture au public avant l'étape 4 réussie.**
-7. **Renforcement.** Firecracker, autres langages, relecture de sécurité externe.
+7. **Renforcement.** Autres langages, relecture de sécurité externe.
 
 ## Décisions à prendre
 
