@@ -66,6 +66,25 @@ fn a_sleeping_program_hits_the_wall_limit() {
 
 #[test]
 #[ignore = "demande KVM et images/out"]
+fn a_memory_hog_is_stopped() {
+    let at_once = "x = b'x' * (1 << 30); print('non')";
+    let little_by_little = "x = []\nwhile True: x.append(b'x' * 100_000)";
+
+    for memory_mb in [32, 512] {
+        for source in [at_once, little_by_little] {
+            let limits = Limits {
+                memory_mb,
+                ..Limits::default()
+            };
+            let execution = run_with(source, "", limits);
+            assert_eq!(execution.termination, Termination::MemoryLimit, "{source}");
+            assert_eq!(stdout(&execution), "");
+        }
+    }
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
 fn a_flood_of_output_is_cut_at_the_limit() {
     let execution = run("while True: print('x' * 1000)");
 
