@@ -76,6 +76,7 @@ fn supervise() -> Result<()> {
     mount_filesystems()?;
     let job = read_job()?;
     prepare(&job)?;
+    warm_up(job.program.language)?;
     let execution = execute(&job.limits)?;
 
     let mut disk = OpenOptions::new().write(true).open(RESULT_DISK)?;
@@ -123,6 +124,22 @@ fn prepare(job: &Job) -> io::Result<()> {
     cgroup_write("memory.oom.group", "1")?;
     cgroup_write("pids.max", &job.limits.processes.to_string())?;
     Ok(())
+}
+
+/// Charge l'interpréteur en mémoire avant l'exécution surveillée.
+///
+/// Un fichier en cache est compté dans le cgroup qui le lit en premier. Lus par
+/// le programme, ceux de l'interpréteur seraient évincés puis relus sans fin
+/// une fois sa mémoire pleine, et le dépassement passerait pour une lenteur.
+fn warm_up(language: Language) -> io::Result<()> {
+    let status = interpreter(language)?.args(["-c", "pass"]).status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!(
+            "interpréteur en panne : {status}"
+        )))
+    }
 }
 
 /// Prépare l'interpréteur d'un langage, sans environnement hérité.
