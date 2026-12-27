@@ -161,11 +161,11 @@ sépare l'isolation du reste du code, pour changer sans tout réécrire.
 
 Chaque étape se termine par un critère vérifiable.
 
-1. **Cadrage** (ce document). Fini quand le format JSON, le premier langage et
+1. ✅ **Cadrage** (ce document). Fini quand le format JSON, le premier langage et
    l'isolation sont validés.
-2. **Cœur sans isolation.** Types, comparaison, verdicts, avec une fausse
+2. ✅ **Cœur sans isolation.** Types, comparaison, verdicts, avec une fausse
    sandbox qui n'exécute rien. Fini quand chaque verdict est testé.
-3. **Première vraie sandbox, un seul langage.** Firecracker, ou nsjail sans KVM. Outil en ligne de commande qui lit le
+3. ✅ **Première vraie sandbox, un seul langage.** Firecracker, ou nsjail sans KVM. Outil en ligne de commande qui lit le
    JSON et rend le verdict. Fini quand l'exemple ci-dessus fonctionne.
 4. **Tests d'attaque.** Un programme hostile par ligne du tableau des menaces,
    lancé en CI. Fini quand tous sont bloqués et que l'hôte reste sain.
@@ -190,8 +190,9 @@ utilisateurs y obtiennent volontairement les droits root.
 
 ## Décisions à prendre
 
-- [ ] Premier langage proposé (suggestion : Python, sans compilation)
+- [ ] Premier langage proposé (implémenté : Python, à confirmer)
 - [ ] Serveur cible : KVM disponible ? (`ls -l /dev/kvm`)
 - [ ] Oxyde sur le même serveur que le site, ou sur une VM séparée ?
-- [ ] Exercices en entrée/sortie standard (suggestion), ou fonction à compléter ?
+- [ ] Exercices en entrée/sortie standard (implémenté, à confirmer), ou fonction à
+      compléter ?
 - [ ] Licence : MIT + Apache-2.0 (suggestion), ou AGPL ?
