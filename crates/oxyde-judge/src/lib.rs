@@ -4,3 +4,4 @@
 //! sortie à la réponse attendue. Cette réponse ne quitte jamais ce crate.
 
 pub mod compare;
+pub mod verdict;
