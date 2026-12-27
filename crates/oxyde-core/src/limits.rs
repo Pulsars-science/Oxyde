@@ -32,3 +32,44 @@ impl Default for Limits {
         }
     }
 }
+
+impl Limits {
+    /// Ramène chaque limite sous le plafond correspondant.
+    #[must_use]
+    pub fn clamped_to(self, ceiling: Self) -> Self {
+        Self {
+            cpu_ms: self.cpu_ms.min(ceiling.cpu_ms),
+            wall_ms: self.wall_ms.min(ceiling.wall_ms),
+            memory_mb: self.memory_mb.min(ceiling.memory_mb),
+            processes: self.processes.min(ceiling.processes),
+            output_kb: self.output_kb.min(ceiling.output_kb),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clamping_lowers_only_what_exceeds_the_ceiling() {
+        let requested = Limits {
+            cpu_ms: 500,
+            wall_ms: u64::MAX,
+            memory_mb: u64::MAX,
+            processes: u32::MAX,
+            output_kb: 1,
+        };
+
+        let clamped = requested.clamped_to(Limits::default());
+
+        assert_eq!(
+            clamped,
+            Limits {
+                cpu_ms: 500,
+                output_kb: 1,
+                ..Limits::default()
+            }
+        );
+    }
+}
