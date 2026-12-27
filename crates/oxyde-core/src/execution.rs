@@ -1,7 +1,9 @@
 //! Résultat brut d'une exécution, sans jugement sur sa justesse.
 
+use serde::{Deserialize, Serialize};
+
 /// Raison de la fin d'un programme.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Termination {
     /// Le programme s'est terminé seul, avec ce code de sortie.
     Exited(i32),
@@ -19,7 +21,7 @@ pub enum Termination {
 ///
 /// Les sorties sont des octets : rien ne garantit qu'un programme non fiable
 /// produise de l'UTF-8 valide.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Execution {
     /// Raison de la fin du programme.
     pub termination: Termination,
