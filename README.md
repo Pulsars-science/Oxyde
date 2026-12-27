@@ -129,7 +129,7 @@ Réponse :
 | Saturer la mémoire ou créer des processus à l'infini | Limites cgroups v2 (`memory`, `pids`) |
 | Produire des gigaoctets de sortie | Lecture bornée, puis arrêt |
 | Laisser un processus derrière lui | Destruction de tout le cgroup |
-| Attaquer le noyau | Utilisateur sans privilèges, `no_new_privs`, filtre seccomp |
+| Attaquer le noyau | Noyau propre à chaque VM, utilisateur sans privilèges, `no_new_privs` |
 | Influencer l'exécution suivante | Machine neuve à chaque test |
 
 ### Protéger aussi le serveur autour
