@@ -40,6 +40,24 @@ Navigateur ──code──▶ Backend du site ──JSON──▶ Oxyde ──c
 le code testé pourrait la lire et l'afficher. Pour la même raison, le verdict est
 calculé à l'extérieur, jamais par un script qui tourne à côté du code testé.
 
+## Organisation du dépôt
+
+Un seul dépôt, un noyau commun et un programme par usage :
+
+```
+crates/
+├── oxyde-core/    limites, contrat de la sandbox, résultat brut d'une exécution
+├── oxyde-judge/   correction d'exercices d'algorithmique
+└── oxyde-lab/     machines vulnérables pour l'entraînement (plus tard)
+```
+
+Le noyau est la partie la plus sensible : le partager évite de corriger deux fois
+la même faille. Les programmes restent des services distincts, chacun avec son
+utilisateur système et ses droits.
+
+Les tests privés, les flags, les solutions et la configuration des serveurs ne
+vont **jamais** dans ce dépôt.
+
 ## Format des échanges (proposition)
 
 Requête, `POST /v1/runs` :
