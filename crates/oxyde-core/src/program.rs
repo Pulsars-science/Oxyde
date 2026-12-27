@@ -12,7 +12,7 @@ pub enum Language {
 }
 
 /// Code source non fiable, accompagné de son langage.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Program {
     /// Langage du code source.
     pub language: Language,

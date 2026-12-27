@@ -1,0 +1,15 @@
+[package]
+name = "oxyde-firecracker"
+description = "Sandbox Oxyde reposant sur des microVM Firecracker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+oxyde-core = { path = "../oxyde-core" }
+oxyde-guest = { path = "../oxyde-guest" }
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
