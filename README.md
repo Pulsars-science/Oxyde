@@ -159,9 +159,23 @@ Chaque étape se termine par un critère vérifiable.
    affichage du résultat. **Pas d'ouverture au public avant l'étape 4 réussie.**
 7. **Renforcement.** Autres langages, relecture de sécurité externe.
 
+### Ensuite : le lab
+
+`oxyde-lab` fournira des machines volontairement vulnérables, à la manière de
+TryHackMe ou Root-Me. Il réutilise le noyau et ajoute :
+
+- une VM par joueur, réinitialisable, avec une expiration automatique ;
+- un réseau isolé par joueur, accessible par VPN, sans accès à Internet, au
+  serveur ni aux autres joueurs ;
+- un flag unique par machine.
+
+Un lab ouvert au public doit tourner sur un autre serveur que le site : ses
+utilisateurs y obtiennent volontairement les droits root.
+
 ## Décisions à prendre
 
 - [ ] Premier langage proposé (suggestion : Python, sans compilation)
 - [ ] Serveur cible : KVM disponible ? (`ls -l /dev/kvm`)
 - [ ] Oxyde sur le même serveur que le site, ou sur une VM séparée ?
 - [ ] Exercices en entrée/sortie standard (suggestion), ou fonction à compléter ?
+- [ ] Licence : MIT + Apache-2.0 (suggestion), ou AGPL ?
