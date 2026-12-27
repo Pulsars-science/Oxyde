@@ -17,3 +17,25 @@ Linux fournit les briques nécessaires. Deux points à garder en tête :
   qu'une faille isolée ne suffise pas à atteindre le site.
 - **On n'écrit pas la sandbox soi-même.** Oxyde orchestre un outil d'isolation
   éprouvé. Notre code Rust gère l'API, la file d'attente, les limites et le verdict.
+
+## Fonctionnement
+
+```
+Navigateur ──code──▶ Backend du site ──JSON──▶ Oxyde ──code + entrée──▶ Machine
+                     (ajoute les tests)          ▲                      (jetable)
+                                                 └──sortie du programme────┘
+                                          compare avec la réponse attendue
+```
+
+1. L'utilisateur envoie son code au backend du site.
+2. Le backend y ajoute les limites et les tests, puis appelle Oxyde. Le
+   navigateur ne parle jamais directement à Oxyde.
+3. Oxyde compile si besoin, **dans une machine isolée** : un compilateur qui lit
+   du code hostile est lui aussi une cible.
+4. Chaque test s'exécute dans une machine neuve, qui reçoit seulement le
+   programme et l'entrée du test.
+5. Oxyde récupère la sortie, détruit la machine, compare et renvoie le verdict.
+
+**Règle centrale : la réponse attendue n'entre jamais dans la machine.** Sinon,
+le code testé pourrait la lire et l'afficher. Pour la même raison, le verdict est
+calculé à l'extérieur, jamais par un script qui tourne à côté du code testé.
