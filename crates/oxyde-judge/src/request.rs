@@ -46,3 +46,38 @@ impl Request {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn omitted_fields_take_safe_defaults() {
+        let request: Request = serde_json::from_str(
+            r#"{
+                "language": "python",
+                "source": "print(1)",
+                "limits": { "cpu_ms": 200 },
+                "tests": [{ "id": "a", "stdin": "", "expected": "1" }]
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(request.limits.cpu_ms, 200);
+        assert_eq!(request.limits.memory_mb, Limits::default().memory_mb);
+        assert!(!request.tests[0].public);
+    }
+
+    #[test]
+    fn mistakes_are_refused() {
+        for json in [
+            r#"{ "language": "cobol", "source": "", "tests": [] }"#,
+            r#"{ "language": "python", "source": "" }"#,
+            r#"{ "language": "python", "source": "", "tests": [], "limit": {} }"#,
+            r#"{ "language": "python", "source": "", "tests": [], "limits": { "cpu": 1 } }"#,
+            r#"{ "language": "python", "source": "", "tests": [], "limits": { "cpu_ms": -1 } }"#,
+        ] {
+            assert!(serde_json::from_str::<Request>(json).is_err(), "{json}");
+        }
+    }
+}
