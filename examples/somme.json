@@ -1,0 +1,15 @@
+{
+  "language": "python",
+  "source": "a, b = map(int, input().split())\nprint(a + b)",
+  "limits": {
+    "cpu_ms": 1000,
+    "wall_ms": 3000,
+    "memory_mb": 128,
+    "processes": 16,
+    "output_kb": 64
+  },
+  "tests": [
+    { "id": "exemple", "stdin": "2 3\n", "expected": "5\n", "public": true },
+    { "id": "negatifs", "stdin": "-4 1\n", "expected": "-3\n", "public": false }
+  ]
+}
