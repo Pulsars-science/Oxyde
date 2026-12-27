@@ -43,6 +43,15 @@ impl Verdict {
             Termination::OutputLimit => Self::OutputLimit,
         }
     }
+
+    /// Résume les verdicts des tests : le premier échec, ou `Accepted`.
+    #[must_use]
+    pub fn summarize(verdicts: impl IntoIterator<Item = Self>) -> Self {
+        verdicts
+            .into_iter()
+            .find(|&verdict| verdict != Self::Accepted)
+            .unwrap_or(Self::Accepted)
+    }
 }
 
 #[cfg(test)]
@@ -76,5 +85,16 @@ mod tests {
         ] {
             assert_eq!(verdict(termination, "42\n"), expected);
         }
+    }
+
+    #[test]
+    fn the_summary_is_the_first_failure() {
+        use Verdict::{Accepted, TimeLimit, WrongAnswer};
+
+        assert_eq!(Verdict::summarize([Accepted, Accepted]), Accepted);
+        assert_eq!(
+            Verdict::summarize([Accepted, TimeLimit, WrongAnswer]),
+            TimeLimit
+        );
     }
 }
