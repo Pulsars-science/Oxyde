@@ -4,9 +4,21 @@ Service en Rust qui exécute du code non fiable dans une machine jetable et
 isolée, puis rend un verdict. Premier usage : corriger des exercices
 d'algorithmique écrits dans l'éditeur d'un site web.
 
-**Statut : conception. Aucun code pour l'instant.** Ce document décrit la cible.
+**Statut : prototype.** Le correcteur exécute du Python dans de vraies microVM
+Firecracker, en ligne de commande. **Ne pas l'ouvrir au public pour l'instant** :
+ce qui manque est listé dans [HANDOFF.md](HANDOFF.md).
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les branches et les contributions.
+
+## Essayer
+
+Il faut un hôte Linux x86_64 avec accès à `/dev/kvm`, ainsi que `bwrap`, `cargo`,
+`curl` et `mkfs.ext4`. Aucun droit root n'est nécessaire.
+
+```bash
+./images/build.sh
+cargo run -p oxyde-judge -- images/out < examples/somme.json
+```
 
 ## Est-ce faisable ?
 
