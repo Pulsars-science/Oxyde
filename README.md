@@ -58,9 +58,13 @@ Un seul dépôt, un noyau commun et un programme par usage :
 
 ```
 crates/
-├── oxyde-core/    limites, contrat de la sandbox, résultat brut d'une exécution
-├── oxyde-judge/   correction d'exercices d'algorithmique
-└── oxyde-lab/     machines vulnérables pour l'entraînement (plus tard)
+├── oxyde-core/         limites, contrat de la sandbox, résultat d'une exécution
+├── oxyde-guest/        programme de démarrage des machines et protocole
+├── oxyde-firecracker/  sandbox reposant sur des microVM
+├── oxyde-judge/        correction d'exercices d'algorithmique
+└── oxyde-lab/          machines vulnérables pour l'entraînement (plus tard)
+images/                 construction des fichiers des machines
+examples/               demandes de correction prêtes à l'emploi
 ```
 
 Le noyau est la partie la plus sensible : le partager évite de corriger deux fois
