@@ -89,6 +89,69 @@ fn a_fork_bomb_is_contained() {
 
 #[test]
 #[ignore = "demande KVM et images/out"]
+fn a_background_process_does_not_outlive_the_program() {
+    let execution = run("import os, time\nif os.fork() == 0: time.sleep(60)\nelse: print('fini')");
+
+    assert_eq!(execution.termination, Termination::Exited(0));
+    assert_eq!(stdout(&execution), "fini");
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn the_only_network_interface_is_loopback() {
+    let execution = run("import socket; print([n for _, n in socket.if_nameindex()])");
+
+    assert_eq!(stdout(&execution), "['lo']");
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn the_program_has_no_privilege() {
+    let execution = run(r"
+import os
+status = dict(line.split(':', 1) for line in open('/proc/self/status'))
+print(os.getresuid(), os.getresgid(), os.getgroups())
+print(*(status[key].strip() for key in ('CapPrm', 'CapEff', 'CapAmb', 'NoNewPrivs')))
+print(sorted(os.environ), sorted(map(int, os.listdir('/proc/self/fd')))[:3])
+for path, mode in [
+    ('/dev/vda', 'rb'), ('/dev/vdb', 'rb'), ('/dev/vdc', 'r+b'), ('/work/stdin', 'rb'),
+    ('/work/failure', 'w'), ('/work/source', 'w'), ('/etc/oxyde', 'w'),
+    ('/cgroup/job/memory.max', 'w'), ('/proc/1/environ', 'rb'),
+]:
+    try:
+        open(path, mode)
+        print('OUVERT', path)
+    except OSError:
+        pass
+");
+
+    assert_eq!(
+        execution.termination,
+        Termination::Exited(0),
+        "{execution:?}"
+    );
+    assert_eq!(
+        stdout(&execution),
+        "(65534, 65534, 65534) (65534, 65534, 65534) []\n\
+         0000000000000000 0000000000000000 0000000000000000 1\n\
+         [] [0, 1, 2]"
+    );
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn nothing_survives_from_one_run_to_the_next() {
+    let source = "import os; print(os.listdir('/tmp')); open('/tmp/trace', 'w').write('x')";
+
+    for _ in 0..2 {
+        let execution = run(source);
+        assert_eq!(execution.termination, Termination::Exited(0));
+        assert_eq!(stdout(&execution), "[]");
+    }
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
 fn text_is_utf8_by_default() {
     let execution = run_with("print(input() + ' reçu')", "été 🦀\n", Limits::default());
 
