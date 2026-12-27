@@ -39,3 +39,45 @@ Navigateur ──code──▶ Backend du site ──JSON──▶ Oxyde ──c
 **Règle centrale : la réponse attendue n'entre jamais dans la machine.** Sinon,
 le code testé pourrait la lire et l'afficher. Pour la même raison, le verdict est
 calculé à l'extérieur, jamais par un script qui tourne à côté du code testé.
+
+## Format des échanges (proposition)
+
+Requête, `POST /v1/runs` :
+
+```json
+{
+  "language": "python",
+  "source": "a, b = map(int, input().split())\nprint(a + b)",
+  "limits": {
+    "cpu_ms": 1000,
+    "wall_ms": 3000,
+    "memory_mb": 128,
+    "processes": 16,
+    "output_kb": 64
+  },
+  "tests": [
+    { "id": "exemple", "stdin": "2 3\n", "expected": "5\n", "public": true },
+    { "id": "negatifs", "stdin": "-4 1\n", "expected": "-3\n", "public": false }
+  ]
+}
+```
+
+Réponse :
+
+```json
+{
+  "verdict": "wrong_answer",
+  "tests": [
+    { "id": "exemple", "verdict": "accepted", "cpu_ms": 14, "stdout": "5\n" },
+    { "id": "negatifs", "verdict": "wrong_answer", "cpu_ms": 13 }
+  ]
+}
+```
+
+- Verdicts : `accepted`, `wrong_answer`, `compile_error`, `runtime_error`,
+  `time_limit`, `memory_limit`, `output_limit`, `internal_error`.
+- La sortie d'un test privé n'est pas renvoyée : le programme pourrait y recopier
+  l'entrée secrète.
+- Oxyde impose ses propres plafonds, même si la requête demande davantage.
+- La comparaison ignore par défaut les espaces en fin de ligne et les sauts de
+  ligne finaux.
