@@ -5,5 +5,6 @@
 
 pub mod compare;
 pub mod policy;
+pub mod report;
 pub mod request;
 pub mod verdict;
