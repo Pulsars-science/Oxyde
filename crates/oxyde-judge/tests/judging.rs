@@ -1,0 +1,90 @@
+//! Correction complète, avec une fausse sandbox qui n'exécute rien.
+
+use std::cell::RefCell;
+
+use oxyde_core::{
+    execution::{Execution, Termination},
+    limits::Limits,
+    program::Program,
+    sandbox::{Build, Sandbox, SandboxError},
+};
+use oxyde_judge::{judge::Judge, policy::Policy, request::Request};
+use serde_json::{Value, json};
+
+/// Rejoue des résultats préparés et note ce qu'elle reçoit.
+struct FakeSandbox {
+    build: Result<Build<()>, SandboxError>,
+    run: fn(&str) -> Result<Execution, SandboxError>,
+    seen: RefCell<Vec<String>>,
+}
+
+impl FakeSandbox {
+    fn running(run: fn(&str) -> Result<Execution, SandboxError>) -> Self {
+        Self {
+            build: Ok(Build::Ready(())),
+            run,
+            seen: RefCell::default(),
+        }
+    }
+}
+
+impl Sandbox for &FakeSandbox {
+    type Artifact = ();
+
+    fn build(&self, program: &Program) -> Result<Build<()>, SandboxError> {
+        self.seen.borrow_mut().push(format!("{program:?}"));
+        self.build.clone()
+    }
+
+    fn run(&self, (): &(), stdin: &[u8], limits: &Limits) -> Result<Execution, SandboxError> {
+        let stdin = str::from_utf8(stdin).unwrap();
+        self.seen.borrow_mut().push(format!("{stdin} {limits:?}"));
+        (self.run)(stdin)
+    }
+}
+
+fn exited(stdout: &str) -> Execution {
+    Execution {
+        termination: Termination::Exited(0),
+        stdout: stdout.into(),
+        stderr: Vec::new(),
+        cpu_ms: 7,
+    }
+}
+
+/// Deux tests : un public, un privé.
+fn request() -> Request {
+    serde_json::from_value(json!({
+        "language": "python",
+        "source": "a, b = map(int, input().split())\nprint(a + b)",
+        "tests": [
+            { "id": "exemple", "stdin": "2 3", "expected": "5", "public": true },
+            { "id": "secret", "stdin": "-4 1", "expected": "-3" }
+        ]
+    }))
+    .unwrap()
+}
+
+fn judge(sandbox: &FakeSandbox) -> Value {
+    let report = Judge::new(sandbox, Policy::default())
+        .judge(&request())
+        .unwrap();
+    serde_json::to_value(report).unwrap()
+}
+
+#[test]
+fn a_correct_program_is_accepted() {
+    let sandbox =
+        FakeSandbox::running(|stdin| Ok(exited(if stdin == "2 3" { "5\n" } else { "-3\n" })));
+
+    assert_eq!(
+        judge(&sandbox),
+        json!({
+            "verdict": "accepted",
+            "tests": [
+                { "id": "exemple", "verdict": "accepted", "cpu_ms": 7, "stdout": "5\n" },
+                { "id": "secret", "verdict": "accepted", "cpu_ms": 7 }
+            ]
+        })
+    );
+}
