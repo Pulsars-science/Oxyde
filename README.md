@@ -1,5 +1,9 @@
 # Oxyde
 
-**Status:** repository setup — no code yet.
+Service en Rust qui exécute du code non fiable dans une machine jetable et
+isolée, puis rend un verdict. Premier usage : corriger des exercices
+d'algorithmique écrits dans l'éditeur d'un site web.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model and how to make a change.
+**Statut : conception. Aucun code pour l'instant.** Ce document décrit la cible.
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les branches et les contributions.
