@@ -4,6 +4,7 @@
 //! sortie à la réponse attendue. Cette réponse ne quitte jamais ce crate.
 
 pub mod compare;
+pub mod judge;
 pub mod policy;
 pub mod report;
 pub mod request;
