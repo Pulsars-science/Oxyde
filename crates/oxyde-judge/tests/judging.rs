@@ -122,3 +122,58 @@ fn the_expected_answer_never_reaches_the_sandbox() {
     assert_eq!(seen.len(), 3, "une préparation et deux exécutions");
     assert!(seen.iter().all(|call| !call.contains("REPONSE")));
 }
+
+#[test]
+fn a_compile_error_runs_no_test() {
+    let sandbox = FakeSandbox {
+        build: Ok(Build::Failed {
+            diagnostics: b"ligne 1 : erreur".into(),
+        }),
+        ..FakeSandbox::running(|_| unreachable!())
+    };
+
+    assert_eq!(
+        judge(&sandbox),
+        json!({
+            "verdict": "compile_error",
+            "tests": [],
+            "compile_output": "ligne 1 : erreur"
+        })
+    );
+}
+
+#[test]
+fn a_sandbox_failure_hides_its_cause_from_the_site() {
+    let sandbox = FakeSandbox::running(|stdin| {
+        if stdin == "2 3" {
+            Ok(exited("5"))
+        } else {
+            Err(SandboxError::new("/srv/oxyde introuvable"))
+        }
+    });
+
+    let report = Judge::new(&sandbox, Policy::default())
+        .judge(&request())
+        .unwrap();
+
+    assert_eq!(
+        report.incident,
+        Some(SandboxError::new("/srv/oxyde introuvable"))
+    );
+    assert_eq!(
+        serde_json::to_value(report).unwrap(),
+        json!({ "verdict": "internal_error", "tests": [] })
+    );
+}
+
+#[test]
+fn a_refused_request_never_touches_the_sandbox() {
+    let sandbox = FakeSandbox::running(|_| unreachable!());
+    let mut request = request();
+    request.tests.clear();
+
+    let result = Judge::new(&sandbox, Policy::default()).judge(&request);
+
+    assert!(result.is_err());
+    assert!(sandbox.seen.borrow().is_empty());
+}
