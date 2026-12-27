@@ -16,6 +16,7 @@ Dernière mise à jour : 2026-12-27.
   vulnérables, à la manière de TryHackMe ou Root-Me.
 - **Fait :** étapes 1 à 3. Du Python tourne dans de vraies microVM Firecracker,
   depuis la ligne de commande.
+- **Historique détaillé :** pull requests #1 (étape 2) et #2 (étape 3).
 - **Prochaine étape :** étape 4, tests d'attaque complets et CI.
 - **Pas prêt pour le public**, voir « Avant la production ».
 
@@ -27,6 +28,8 @@ Demandées par le propriétaire du projet :
 - Beaucoup de petits commits, avec un message détaillé qui explique le pourquoi.
 - Branches et pull requests selon `CONTRIBUTING.md`, jamais de push direct sur
   `main` ou `develop`.
+- Squash vers `develop`, règle conservée par le propriétaire. Lister les commits
+  de la branche dans le message du squash, pour garder leur détail.
 - Réponses en français. Dans le dépôt : documentation et commentaires en
   français, messages de commit en anglais, comme dans `CONTRIBUTING.md`.
 
@@ -185,18 +188,3 @@ Fini quand toutes les attaques sont bloquées en CI et que l'hôte reste sain.
 4. Python et les exercices en entrée/sortie standard conviennent-ils ? Implémentés
    comme suggérés, jamais confirmés.
 5. Le lab sera-t-il personnel ou ouvert à d'autres ?
-6. Garder le squash vers `develop` ? Il réduit chaque pull request à un seul
-   commit, alors que des commits nombreux et détaillés sont demandés.
-
-## Fusion en cours
-
-*Section à supprimer une fois `main` à jour.* Au 2026-12-27, rien n'est fusionné.
-Ordre à suivre :
-
-1. `feat/judge-core` vers `develop` (étape 2).
-2. `feat/firecracker-sandbox` vers `develop` (étape 3). Cette branche part de
-   `feat/judge-core`. Après un squash de celle-ci, la rebaser d'abord :
-   `git rebase --onto origin/develop feat/judge-core feat/firecracker-sandbox`.
-3. `docs/readme` vers `develop` (README et ce document).
-4. `develop` vers `main`, avec un merge commit. Pas de tag de version tant que la
-   section « Avant la production » n'est pas traitée.
