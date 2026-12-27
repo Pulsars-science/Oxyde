@@ -140,3 +140,10 @@ Chaque étape se termine par un critère vérifiable.
 6. **Branchement au site.** Déploiement systemd, appel depuis le backend,
    affichage du résultat. **Pas d'ouverture au public avant l'étape 4 réussie.**
 7. **Renforcement.** Firecracker, autres langages, relecture de sécurité externe.
+
+## Décisions à prendre
+
+- [ ] Premier langage proposé (suggestion : Python, sans compilation)
+- [ ] Serveur cible : KVM disponible ? (`ls -l /dev/kvm`)
+- [ ] Oxyde sur le même serveur que le site, ou sur une VM séparée ?
+- [ ] Exercices en entrée/sortie standard (suggestion), ou fonction à compléter ?
