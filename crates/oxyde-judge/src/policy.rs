@@ -92,3 +92,72 @@ impl Policy {
         Ok(limits)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use oxyde_core::program::Language;
+
+    use super::*;
+    use crate::request::TestCase;
+
+    fn request(ids: &[&str]) -> Request {
+        Request {
+            language: Language::Python,
+            source: "print(1)".into(),
+            limits: Limits::default(),
+            tests: ids
+                .iter()
+                .map(|&id| TestCase {
+                    id: id.into(),
+                    stdin: String::new(),
+                    expected: "1".into(),
+                    public: false,
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn excessive_limits_are_lowered() {
+        let mut request = request(&["a"]);
+        request.limits.memory_mb = u64::MAX;
+
+        let limits = Policy::default().check(&request).unwrap();
+
+        assert_eq!(limits.memory_mb, Policy::default().max_limits.memory_mb);
+        assert_eq!(limits.cpu_ms, request.limits.cpu_ms);
+    }
+
+    #[test]
+    fn bounds_are_inclusive() {
+        let policy = Policy {
+            max_tests: 2,
+            max_source_bytes: "print(1)".len(),
+            ..Policy::default()
+        };
+
+        assert!(policy.check(&request(&["a", "b"])).is_ok());
+        assert_eq!(
+            policy.check(&request(&["a", "b", "c"])),
+            Err(InvalidRequest::TooManyTests)
+        );
+
+        let mut long = request(&["a"]);
+        long.source.push(' ');
+        assert_eq!(policy.check(&long), Err(InvalidRequest::SourceTooLarge));
+    }
+
+    #[test]
+    fn dangerous_or_ambiguous_requests_are_refused() {
+        let policy = Policy::default();
+        assert_eq!(policy.check(&request(&[])), Err(InvalidRequest::NoTests));
+        assert_eq!(
+            policy.check(&request(&["a", "b", "a"])),
+            Err(InvalidRequest::DuplicateTestId("a".into()))
+        );
+
+        let mut unlimited = request(&["a"]);
+        unlimited.limits.processes = 0;
+        assert_eq!(policy.check(&unlimited), Err(InvalidRequest::ZeroLimit));
+    }
+}
