@@ -81,3 +81,44 @@ Réponse :
 - Oxyde impose ses propres plafonds, même si la requête demande davantage.
 - La comparaison ignore par défaut les espaces en fin de ligne et les sauts de
   ligne finaux.
+
+## Sécurité
+
+### Menaces et réponses
+
+| Le code essaie de… | Réponse |
+|---|---|
+| Lire les fichiers du serveur | Racine dédiée en lecture seule, petit `/tmp` en mémoire |
+| Voler des secrets | Environnement vidé, aucun descripteur de fichier hérité |
+| Contacter le site, la base ou Internet | Aucune interface réseau dans la machine |
+| Boucler sans fin ou dormir | Limites de temps CPU **et** de temps réel |
+| Saturer la mémoire ou créer des processus à l'infini | Limites cgroups v2 (`memory`, `pids`) |
+| Produire des gigaoctets de sortie | Lecture bornée, puis arrêt |
+| Laisser un processus derrière lui | Destruction de tout le cgroup |
+| Attaquer le noyau | Utilisateur sans privilèges, `no_new_privs`, filtre seccomp |
+| Influencer l'exécution suivante | Machine neuve à chaque test |
+
+### Protéger aussi le serveur autour
+
+- Oxyde tourne dans un service distinct, avec son propre utilisateur, sans accès
+  aux secrets ni à la base du site.
+- L'API écoute sur un socket Unix ou un réseau privé, jamais sur Internet.
+- Le site limite le nombre de soumissions par utilisateur ; Oxyde limite la
+  taille des requêtes, le nombre de machines simultanées et la file d'attente.
+- Dans l'idéal, Oxyde vit sur une VM ou un serveur séparé du site : si tout le
+  reste cède, le site n'est pas sur la même machine.
+
+### Choix de l'isolation
+
+| Option | Isolation | Contraintes |
+|---|---|---|
+| Conteneur Docker seul | Noyau partagé | Réglages par défaut insuffisants ici ; accès au démon Docker très sensible |
+| **nsjail** | Noyau partagé, surface réduite par seccomp | Léger, fonctionne sans KVM |
+| gVisor | Noyau applicatif intermédiaire | Surcoût sur les appels système |
+| **Firecracker** | MicroVM avec son propre noyau | Exige `/dev/kvm` ; images et noyau à maintenir |
+
+**Recommandation : commencer avec nsjail, viser Firecracker.** nsjail permet
+d'obtenir vite un service complet et testable. Firecracker offre une barrière
+nettement plus forte et devient préférable pour un site ouvert au public, si le
+serveur donne accès à KVM (ce n'est pas le cas de tous les VPS). Un trait Rust
+`Sandbox` sépare les deux du reste du code, pour changer sans tout réécrire.
