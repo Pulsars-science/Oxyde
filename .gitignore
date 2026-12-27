@@ -12,3 +12,9 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Rust
+/target/
+
+# Machine images built by images/build.sh
+/images/out/
