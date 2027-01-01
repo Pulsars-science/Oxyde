@@ -78,6 +78,14 @@ fn a_corrupted_result_is_a_sandbox_failure() {
 }
 
 #[test]
+fn a_result_larger_than_the_limits_is_refused() {
+    for output_bytes in [1_025, 2_048, 1 << 20] {
+        let disk = protocol::encode(&execution(output_bytes)).unwrap();
+        assert!(replay(&disk).is_err(), "{output_bytes}");
+    }
+}
+
+#[test]
 fn a_machine_that_never_stops_is_killed() {
     let started = Instant::now();
 

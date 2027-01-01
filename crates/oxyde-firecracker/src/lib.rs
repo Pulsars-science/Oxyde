@@ -126,6 +126,16 @@ impl FirecrackerSandbox {
         let max_bytes = usize::try_from(result_bytes)?;
         let execution: Execution = protocol::decode(File::open(path("result"))?, max_bytes)
             .map_err(|error| format!("résultat illisible ({error}), Firecracker : {status}"))?;
+
+        // `oxyde-init` coupe déjà les sorties : un excès trahit une machine
+        // compromise, dont plus rien n'est digne de confiance.
+        let max_output = limits.output_kb.saturating_mul(1_024);
+        if [&execution.stdout, &execution.stderr]
+            .iter()
+            .any(|output| output.len() as u64 > max_output)
+        {
+            return Err("la machine a renvoyé plus de sortie que permis".into());
+        }
         Ok(execution)
     }
 
