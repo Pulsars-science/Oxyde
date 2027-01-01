@@ -181,3 +181,61 @@ fn text_is_utf8_by_default() {
 
     assert_eq!(stdout(&execution), "été 🦀 reçu", "{execution:?}");
 }
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn the_temporary_directory_cannot_grow_without_bound() {
+    let execution = run(r"
+import os
+def fill(action):
+    count = 0
+    try:
+        while True:
+            action(count)
+            count += 1
+    except OSError as error:
+        return count, error.errno
+with open('/tmp/big', 'wb', buffering=0) as big:
+    print(*fill(lambda _: big.write(bytes(1 << 20))))
+os.remove('/tmp/big')
+count, errno = fill(lambda i: open(f'/tmp/{i}', 'w').close())
+print(count < 1024, errno)
+");
+
+    // 28 : ENOSPC, plus de place.
+    assert_eq!(stdout(&execution), "16 28\nTrue 28", "{execution:?}");
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn threads_count_as_processes() {
+    let execution = run(r"
+import threading, time
+count = 1
+try:
+    while True:
+        threading.Thread(target=time.sleep, args=(60,), daemon=True).start()
+        count += 1
+except RuntimeError:
+    print(count, flush=True)
+");
+
+    assert_eq!(stdout(&execution), "16", "{execution:?}");
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn a_detached_daemon_dies_with_the_program() {
+    let execution = run(r"
+import os, time
+if os.fork() == 0:
+    os.setsid()
+    if os.fork() == 0:
+        time.sleep(60)
+    os._exit(0)
+print('fini')
+");
+
+    assert_eq!(execution.termination, Termination::Exited(0));
+    assert_eq!(stdout(&execution), "fini");
+}
