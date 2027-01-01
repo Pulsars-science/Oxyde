@@ -239,3 +239,30 @@ print('fini')
     assert_eq!(execution.termination, Termination::Exited(0));
     assert_eq!(stdout(&execution), "fini");
 }
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn outputs_can_be_closed_or_flooded_together() {
+    let closed = run("import os; os.close(1); os.close(2)");
+    assert_eq!(closed.termination, Termination::Exited(0), "{closed:?}");
+
+    let flooded = run("import os\nwhile True: os.write(1, b'x' * 999); os.write(2, b'y' * 999)");
+    assert_eq!(flooded.termination, Termination::OutputLimit);
+    assert!(flooded.stdout.len() <= 64 * 1_024 && flooded.stderr.len() <= 64 * 1_024);
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn a_large_input_can_be_read_or_ignored() {
+    let input = "x".repeat(5_000_000);
+
+    let read = run_with(
+        "import sys; print(len(sys.stdin.read()))",
+        &input,
+        Limits::default(),
+    );
+    assert_eq!(stdout(&read), "5000000", "{read:?}");
+
+    let ignored = run_with("print('ok')", &input, Limits::default());
+    assert_eq!(stdout(&ignored), "ok", "{ignored:?}");
+}
