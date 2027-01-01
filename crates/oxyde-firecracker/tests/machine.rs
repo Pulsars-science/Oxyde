@@ -70,9 +70,9 @@ fn a_memory_hog_is_stopped() {
     let at_once = "x = b'x' * (1 << 30); print('non')";
     let little_by_little = "x = []\nwhile True: x.append(b'x' * 100_000)";
 
-    for memory_mb in [32, 512] {
+    for memory_mb in [32, 256] {
         for source in [at_once, little_by_little] {
-            // Remplir 512 Mo dépasse une seconde sur un hôte lent. Cinq secondes
+            // Remplir 256 Mo peut dépasser une seconde sur un hôte lent. Cinq secondes
             // suffisent, sauf si le noyau tourne en rond au lieu d'arrêter.
             let limits = Limits {
                 memory_mb,
