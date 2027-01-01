@@ -266,3 +266,17 @@ fn a_large_input_can_be_read_or_ignored() {
     let ignored = run_with("print('ok')", &input, Limits::default());
     assert_eq!(stdout(&ignored), "ok", "{ignored:?}");
 }
+
+#[test]
+#[ignore = "demande KVM et images/out"]
+fn machines_running_together_do_not_mix() {
+    std::thread::scope(|scope| {
+        for id in 0..4 {
+            scope.spawn(move || {
+                let input = id.to_string();
+                let execution = run_with("print(input() * 3)", &input, Limits::default());
+                assert_eq!(stdout(&execution), input.repeat(3), "{execution:?}");
+            });
+        }
+    });
+}
