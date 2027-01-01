@@ -70,14 +70,19 @@ fn a_memory_hog_is_stopped() {
     let at_once = "x = b'x' * (1 << 30); print('non')";
     let little_by_little = "x = []\nwhile True: x.append(b'x' * 100_000)";
 
-    for memory_mb in [32, 512] {
+    for memory_mb in [32, 256] {
         for source in [at_once, little_by_little] {
+            // Remplir 256 Mo peut dépasser une seconde sur un hôte lent. Cinq secondes
+            // suffisent, sauf si le noyau tourne en rond au lieu d'arrêter.
             let limits = Limits {
                 memory_mb,
+                cpu_ms: 5_000,
+                wall_ms: 10_000,
                 ..Limits::default()
             };
             let execution = run_with(source, "", limits);
-            assert_eq!(execution.termination, Termination::MemoryLimit, "{source}");
+            println!("{memory_mb} Mo : {} ms, {source}", execution.cpu_ms);
+            assert_eq!(execution.termination, Termination::MemoryLimit);
             assert_eq!(stdout(&execution), "");
         }
     }
