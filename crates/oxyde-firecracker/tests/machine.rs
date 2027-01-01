@@ -72,12 +72,17 @@ fn a_memory_hog_is_stopped() {
 
     for memory_mb in [32, 512] {
         for source in [at_once, little_by_little] {
+            // Remplir 512 Mo dépasse une seconde sur un hôte lent. Cinq secondes
+            // suffisent, sauf si le noyau tourne en rond au lieu d'arrêter.
             let limits = Limits {
                 memory_mb,
+                cpu_ms: 5_000,
+                wall_ms: 10_000,
                 ..Limits::default()
             };
             let execution = run_with(source, "", limits);
-            assert_eq!(execution.termination, Termination::MemoryLimit, "{source}");
+            println!("{memory_mb} Mo : {} ms, {source}", execution.cpu_ms);
+            assert_eq!(execution.termination, Termination::MemoryLimit);
             assert_eq!(stdout(&execution), "");
         }
     }

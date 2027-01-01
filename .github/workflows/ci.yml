@@ -50,7 +50,7 @@ jobs:
       - name: Construire les images
         run: ./images/build.sh
       - name: Attaquer les machines
-        run: cargo test --locked -p oxyde-firecracker -- --ignored
+        run: cargo test --locked -p oxyde-firecracker -- --ignored --show-output
       - name: Corriger l'exemple
         run: |
           cargo run --locked -q -p oxyde-judge -- images/out < examples/somme.json | tee report.json
