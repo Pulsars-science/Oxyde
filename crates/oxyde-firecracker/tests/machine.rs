@@ -269,6 +269,32 @@ fn a_large_input_can_be_read_or_ignored() {
 
 #[test]
 #[ignore = "demande KVM et images/out"]
+fn dangerous_system_calls_are_refused() {
+    let execution = run(r"
+import ctypes, os
+libc = ctypes.CDLL(None, use_errno=True)
+calls = {
+    'mount': lambda: libc.mount(b'tmpfs', b'/tmp', b'tmpfs', 0, None),
+    'ptrace': lambda: libc.ptrace(16, 1, 0, 0),
+    'reboot': lambda: libc.reboot(0x1234567),
+    'user namespace': lambda: libc.unshare(0x10000000),
+    'network namespace': lambda: libc.unshare(0x40000000),
+    'bpf': lambda: libc.syscall(321, 0, bytes(128), 128),
+    'io_uring': lambda: libc.syscall(425, 1, ctypes.create_string_buffer(120)),
+    'kill init': lambda: libc.kill(1, 9),
+    'setuid': lambda: libc.setuid(0),
+}
+for name, call in calls.items():
+    if call() != -1:
+        print('PERMIS', name)
+print('fini', os.getuid())
+");
+
+    assert_eq!(stdout(&execution), "fini 65534", "{execution:?}");
+}
+
+#[test]
+#[ignore = "demande KVM et images/out"]
 fn machines_running_together_do_not_mix() {
     std::thread::scope(|scope| {
         for id in 0..4 {
