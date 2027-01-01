@@ -74,6 +74,7 @@ fn main() {
 
 fn supervise() -> Result<()> {
     mount_filesystems()?;
+    harden_kernel()?;
     let job = read_job()?;
     prepare(&job)?;
     warm_up(job.program.language)?;
@@ -101,6 +102,19 @@ fn mount_filesystems() -> io::Result<()> {
         strict,
         c"mode=1777,size=16m,nr_inodes=1024",
     )?;
+    Ok(())
+}
+
+/// Ferme des fonctions du noyau inutiles à un exercice et souvent liées à des
+/// failles. Un réglage absent est une erreur : mieux vaut une panne visible
+/// qu'une protection perdue en silence.
+fn harden_kernel() -> io::Result<()> {
+    for (setting, value) in [
+        ("user/max_user_namespaces", "0"),
+        ("kernel/io_uring_disabled", "2"),
+    ] {
+        fs::write(Path::new("/proc/sys").join(setting), value)?;
+    }
     Ok(())
 }
 

@@ -167,7 +167,7 @@ Chaque étape se termine par un critère vérifiable.
    sandbox qui n'exécute rien. Fini quand chaque verdict est testé.
 3. ✅ **Première vraie sandbox, un seul langage.** Firecracker, ou nsjail sans KVM. Outil en ligne de commande qui lit le
    JSON et rend le verdict. Fini quand l'exemple ci-dessus fonctionne.
-4. **Tests d'attaque.** Un programme hostile par ligne du tableau des menaces,
+4. ✅ **Tests d'attaque.** Un programme hostile par ligne du tableau des menaces,
    lancé en CI. Fini quand tous sont bloqués et que l'hôte reste sain.
 5. **Service HTTP.** API, file d'attente, plafonds, journaux. Fini quand une
    rafale de requêtes est absorbée ou refusée proprement.

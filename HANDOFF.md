@@ -2,7 +2,7 @@
 
 État du projet et travail restant, pour toute personne ou tout agent IA qui le
 reprend sans contexte. **À mettre à jour à chaque étape terminée.**
-Dernière mise à jour : 2026-12-27.
+Dernière mise à jour : 2027-01-01.
 
 À lire d'abord : [README.md](README.md) (but, menaces, format JSON, étapes), puis
 [CONTRIBUTING.md](CONTRIBUTING.md) (branches) et `images/README.md` (images).
@@ -14,10 +14,10 @@ Dernière mise à jour : 2026-12-27.
   verdict.
 - **But 2, plus tard :** `oxyde-lab` fournira des machines volontairement
   vulnérables, à la manière de TryHackMe ou Root-Me.
-- **Fait :** étapes 1 à 3. Du Python tourne dans de vraies microVM Firecracker,
-  depuis la ligne de commande.
+- **Fait :** étapes 1 à 4. Du Python tourne dans de vraies microVM Firecracker,
+  depuis la ligne de commande. Les attaques connues sont rejouées en CI.
 - **Historique détaillé :** pull requests #1 (étape 2) et #2 (étape 3).
-- **Prochaine étape :** étape 4, tests d'attaque complets et CI.
+- **Prochaine étape :** étape 5, service HTTP.
 - **Pas prêt pour le public**, voir « Avant la production ».
 
 ## Règles de travail
@@ -77,6 +77,9 @@ Relancer `./images/build.sh` après toute modification de `oxyde-guest` ou de
 | `crates/oxyde-judge/src/main.rs` | Ligne de commande |
 | `images/build.sh` | Télécharge Firecracker et le noyau, construit le système invité |
 | `examples/somme.json` | Demande d'exemple |
+| `crates/oxyde-firecracker/tests/machine.rs` | Attaques dans de vraies machines |
+| `crates/oxyde-firecracker/tests/hostile_guest.rs` | Hôte face à une machine compromise, sans KVM |
+| `.github/workflows/ci.yml` | Vérifications et attaques sur chaque pull request |
 
 ### Déroulement d'une exécution
 
@@ -107,31 +110,27 @@ Relancer `./images/build.sh` après toute modification de `oxyde-guest` ou de
   dans la mémoire du programme, et une mémoire pleine finit en `time_limit`.
 - **`overcommit_memory=1`** : sinon une allocation énorme donne `runtime_error` au
   lieu de `memory_limit`.
+- **Espaces utilisateur et `io_uring` désactivés** (`harden_kernel`) : sources
+  fréquentes de failles du noyau, inutiles à un exercice.
 - **cgroups montés dans `/cgroup`** : évite de monter `/sys`, donc de l'exposer.
 
 Mesures sur la machine de développement : environ 0,3 s pour les deux tests de
-`examples/somme.json`, démarrage des VM compris.
+`examples/somme.json`, démarrage des VM compris. Sur un runner GitHub, où la
+virtualisation est imbriquée, remplir 512 Mo coûte de 1,5 à 4,9 s de CPU au lieu
+de 0,1 s. Un VPS risque le même effet : mesurer avant de fixer les limites.
 
 ## Reste à faire
 
-### Étape 4 : tests d'attaque et CI
+### Étape 4 : tests d'attaque et CI (faite)
 
-- [ ] CI GitHub Actions sur les pull requests : format, clippy, tests, puis
-      `images/build.sh` et tests dans les VM. Vérifier que le runner donne accès à
-      `/dev/kvm`. Mettre `images/out` en cache.
-- [ ] Attaques à ajouter dans `crates/oxyde-firecracker/tests/machine.rs` :
-  - [ ] remplir `/tmp`, en taille puis en nombre de fichiers ;
-  - [ ] créer des milliers de threads, et des processus qui se détachent (`setsid`) ;
-  - [ ] fermer ou saturer `stdout` et `stderr` en même temps ;
-  - [ ] envoyer une entrée de plusieurs Mo, lue ou ignorée ;
-  - [ ] tenter `mount`, `ptrace`, `unshare`, `bpf`, `io_uring` et `reboot` ;
-  - [ ] lancer plusieurs machines à la fois et vérifier que l'hôte reste sain.
-- [ ] Tester `FirecrackerSandbox` face à une machine qui ment ou se bloque :
-      résultat falsifié, trop long ou absent, extinction qui n'arrive jamais.
-- [ ] Vérifier après chaque attaque qu'il ne reste ni processus `firecracker` ni
-      dossier `/tmp/oxyde-*`. Contrôlé à la main seulement pour l'instant.
+Toute nouvelle protection doit arriver avec l'attaque qui la justifie, dans
+`machine.rs` ou `hostile_guest.rs`. Améliorations possibles, non bloquantes :
 
-Fini quand toutes les attaques sont bloquées en CI et que l'hôte reste sain.
+- [ ] Rendre les deux jobs de CI obligatoires dans les règles de `main` et
+      `develop` (réglage GitHub, réservé au propriétaire).
+- [ ] Mettre en cache les téléchargements de `images/build.sh`.
+- [ ] Tester une charge élevée, avec plus de machines que de cœurs. À faire avec
+      la file d'attente de l'étape 5.
 
 ### Étape 5 : service HTTP
 
